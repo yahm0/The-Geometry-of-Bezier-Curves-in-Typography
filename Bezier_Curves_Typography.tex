@@ -1,0 +1,542 @@
+\documentclass[12pt,letterpaper]{article}
+
+% Packages
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage{pdfpages}
+
+% MATLAB code styling
+\lstset{
+    language=Matlab,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{gray!5},
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=false,
+    tabsize=2,
+    captionpos=b
+}
+
+% Paragraph spacing
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Bézier Curves in Typography - MAS 3105}
+\lhead{Adam M. Nuccio}
+\rfoot{\thepage}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\begin{document}
+
+% Title page content
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\LARGE The Geometry of Bézier Curves in Typography:\\[0.3cm]
+    Constructing and Transforming the Letter ``A''\par}
+    \vspace{1.5cm}
+    {\Large MAS 3105 -- Computational Linear Algebra\par}
+    \vspace{2cm}
+    {\Large Student: Adam M. Nuccio\par}
+    \vspace{1cm}
+    {\large Term: Fall 2025\par}
+    
+    \vfill
+    
+    {\large December 4, 2025\par}
+\end{titlepage}
+
+% Table of Contents
+\tableofcontents
+\newpage
+
+% Main content
+\section{Abstract}
+\label{sec:abstract}
+
+This project explores the application of Bézier curves in constructing vector-based typography, focusing on the design and transformation of a stylized capital letter ``A''. Using computational linear algebra methods implemented in MATLAB, we model the letter using quadratic and cubic Bézier curves defined by control points. Linear transformations (including rotation, scaling, and horizontal shear) are applied via matrix operations on these control points to demonstrate fundamental concepts in affine geometry. The results illustrate how linear algebra provides the mathematical foundation for modern typography and vector graphics, showing that transformations at the control point level preserve the smooth, continuous nature of Bézier curves while enabling flexible geometric manipulation.
+
+\section{Motivation}
+\label{sec:motivation}
+
+Bézier curves are fundamental to modern digital typography and vector graphics. Named after French engineer Pierre Bézier, who developed them in the 1960s for automotive design at Renault, these parametric curves are now ubiquitous in font rendering systems (TrueType, OpenType, PostScript), computer-aided design (CAD), and animation software. Every letter you read on a digital screen is likely defined by Bézier curve segments that determine its smooth, scalable outline.
+
+The connection between Bézier curves and linear algebra is profound. Control points are vectors in $\mathbb{R}^2$ (or $\mathbb{R}^3$ for 3D applications), and the curve itself is a linear combination of these vectors weighted by smooth scalar functions of the parameter $t$. When we transform a shape (rotating a letter to create an oblique font, scaling it for different font sizes, or shearing it to produce italics), we apply linear transformations via matrix multiplication to the control point vectors. Because Bézier curves are defined parametrically through their control points, transforming the control points automatically transforms the entire curve while preserving its mathematical properties.
+
+\subsection*{Objectives}
+
+The specific objectives of this project are:
+
+\begin{itemize}
+    \item \textbf{Construct a parametric model} of a capital letter ``A'' using combinations of quadratic and cubic Bézier curves, with explicitly defined control points in 2D space.
+    
+    \item \textbf{Implement computational methods} in MATLAB to evaluate Bézier curves using their parametric formulation and visualize the resulting letter geometry.
+    
+    \item \textbf{Apply linear transformations} (rotation, non-uniform scaling, and horizontal shear) via $2 \times 2$ transformation matrices to the control points, demonstrating how affine geometry principles underpin font transformation operations.
+    
+    \item \textbf{Analyze and visualize} how different transformations affect the appearance of the letter, connecting mathematical operations to practical typographic effects such as orientation change, bold/condensed variants, and italic styles.
+\end{itemize}
+
+\section{Mathematical Discussion and Solution Approach}
+\label{sec:mathematical-discussion}
+
+\subsection{Problem Restatement}
+\label{subsec:problem-restatement}
+
+The tasks to be completed in this project are explicitly stated as follows:
+
+\textbf{Problem 1:} Construct a geometric model of a stylized capital letter ``A'' using Bézier curve segments. The letter shall consist of:
+\begin{itemize}
+    \item A left leg modeled as a cubic Bézier curve
+    \item A right leg modeled as a cubic Bézier curve  
+    \item A horizontal crossbar modeled as a quadratic Bézier curve
+\end{itemize}
+Control points must be chosen to create a recognizable and aesthetically pleasing letter form.
+
+\textbf{Problem 2:} Implement in MATLAB a general function to evaluate Bézier curves of arbitrary degree using the parametric formula, and use this function to generate the coordinates of points along each curve segment.
+
+\textbf{Problem 3:} Apply the following linear transformations to the letter ``A'' by transforming its control points:
+\begin{itemize}
+    \item Rotation by 15° counterclockwise
+    \item Non-uniform scaling with horizontal scale factor 1.2 and vertical scale factor 0.8
+    \item Horizontal shear with shear parameter $k = 0.3$ (to simulate italic style)
+\end{itemize}
+
+\textbf{Problem 4:} Visualize both the original letter ``A'' and each transformed version using MATLAB plots with appropriate axis scaling and labels.
+
+\textbf{Problem 5:} Perform at least one additional transformation experiment beyond the main three transformations to demonstrate understanding and explore the effects more thoroughly.
+
+\textbf{Problem 6:} Interpret the results, connecting the mathematical transformations to their geometric and typographic effects.
+
+\subsection{Bézier Curve Definitions}
+\label{subsec:bezier-definitions}
+
+A \textbf{Bézier curve} of degree $n$ is a parametric curve defined by $n+1$ control points $P_0, P_1, \ldots, P_n$ in $\mathbb{R}^2$. The curve is computed as a weighted combination of these control points, where the weights depend smoothly on a parameter $t \in [0,1]$. The general formula is:
+
+\[
+B(t) = \sum_{i=0}^{n} \binom{n}{i}(1-t)^{n-i}t^{i}P_i, \quad t \in [0,1]
+\]
+
+In this formula:
+\begin{itemize}
+    \item $B(t)$ is the position vector at parameter $t$, which traces out the curve as $t$ varies from 0 to 1
+    \item $P_i$ are the control points (2D column vectors in $\mathbb{R}^2$)
+    \item The scalar functions $\binom{n}{i}(1-t)^{n-i}t^{i}$ are smooth \textbf{blending functions} that weight each control point
+    \item $\binom{n}{i}$ is the binomial coefficient ``n choose i''
+    \item $t$ is the curve parameter ranging from 0 to 1
+\end{itemize}
+
+Each point on the curve is thus a \textbf{linear combination} of the control point vectors, with coefficients that vary smoothly with $t$. This is the key connection to linear algebra: the curve is constructed by vector addition and scalar multiplication. Bézier curves were originally developed for computer-aided design and are now standard in vector graphics and digital typography (see [2], [3]).
+
+\textbf{Quadratic Bézier curves} ($n=2$) use three control points and have the explicit form:
+
+\[
+B(t) = (1-t)^2 P_0 + 2(1-t)t P_1 + t^2 P_2
+\]
+
+The middle control point $P_1$ acts as an ``attractor'' that pulls the curve toward it but which the curve generally does not pass through. The curve always begins at $P_0$ (when $t=0$) and ends at $P_2$ (when $t=1$). The three blending functions $(1-t)^2$, $2(1-t)t$, and $t^2$ ensure a smooth interpolation between the control points.
+
+\textbf{Cubic Bézier curves} ($n=3$) use four control points:
+
+\[
+B(t) = (1-t)^3 P_0 + 3(1-t)^2 t P_1 + 3(1-t)t^2 P_2 + t^3 P_3
+\]
+
+Cubic curves provide additional flexibility with two interior control points $P_1$ and $P_2$ that influence the curve's shape and curvature. The additional degree of freedom makes cubic Bézier curves particularly popular in font design, as they can represent a wider variety of smooth curves including those with inflection points.
+
+\textbf{Key properties.} Bézier curves behave very nicely under common geometric operations. If you apply an affine transformation (such as rotation, scaling, shear, or translation) to all the control points, the new Bézier curve you obtain is exactly the same as if you had first drawn the original curve and then applied that same transformation to the curve itself. In addition, the curve always remains inside the convex hull of its control points, which can be visualized as the smallest ``rubber band'' polygon that encloses all the control points. This convex hull property guarantees that the curve cannot wander arbitrarily far away from the control points and makes its behavior more predictable. Finally, the curve provides intuitive geometric control: moving the control points directly moves and reshapes the curve. Since the curve is defined as a weighted combination of the control point vectors, transforming the curve is completely equivalent to transforming those control points.
+
+\subsection{Construction of the Letter ``A''}
+\label{subsec:construction}
+
+To construct a recognizable capital ``A'', we define three Bézier curve segments with carefully chosen control points in 2D Cartesian coordinates.
+
+\subsubsection*{Left Leg (Cubic Bézier)}
+
+The left leg starts at the bottom-left, rises with a slight outward curve, and terminates at the apex of the ``A''. We define four control points:
+
+\begin{align*}
+P_0 &= (0, 0) \\
+P_1 &= (0.3, 2) \\
+P_2 &= (0.6, 4) \\
+P_3 &= (2, 6)
+\end{align*}
+
+This configuration creates a leg that starts at the origin, curves gently outward through the influence of $P_1$ and $P_2$, and reaches the apex at height 6.
+
+\subsubsection*{Right Leg (Cubic Bézier)}
+
+The right leg mirrors the left leg's structure but descends from the apex to the bottom-right:
+
+\begin{align*}
+Q_0 &= (2, 6) \\
+Q_1 &= (3.4, 4) \\
+Q_2 &= (3.7, 2) \\
+Q_3 &= (4, 0)
+\end{align*}
+
+Notice that $Q_0 = P_3$, ensuring the two legs meet at the apex. The control points $Q_1$ and $Q_2$ create a symmetric outward curve on the right side.
+
+\subsubsection*{Crossbar (Quadratic Bézier)}
+
+The horizontal crossbar connects the two legs at mid-height. Using three control points:
+
+\begin{align*}
+R_0 &= (1, 2.5) \\
+R_1 &= (2, 2.8) \\
+R_2 &= (3, 2.5)
+\end{align*}
+
+The middle control point $R_1$ is raised slightly above the endpoints to give the crossbar a subtle upward arch, which is a common design feature in many typefaces.
+
+\subsubsection*{Design Rationale}
+
+These control points were selected to satisfy several criteria:
+\begin{itemize}
+    \item \textbf{Symmetry:} The letter exhibits approximate bilateral symmetry about the vertical line $x = 2$
+    \item \textbf{Proportions:} The apex-to-base ratio is 6:0, creating a tall letter consistent with traditional Latin capital proportions
+    \item \textbf{Connectivity:} The legs meet precisely at the apex point $(2, 6)$
+    \item \textbf{Aesthetic quality:} The slight outward curve of the legs and the arched crossbar create visual interest while maintaining structural clarity
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{figure1_original.png}
+\caption{Original Bézier Letter ``A'' with control points shown in red. The letter consists of three curve segments: left leg (cubic), right leg (cubic), and crossbar (quadratic).}
+\label{fig:original}
+\end{figure}
+
+\subsubsection*{MATLAB Implementation}
+
+In MATLAB, we sample each curve using a parameter vector:
+
+\begin{lstlisting}
+t = linspace(0, 1, 200);
+\end{lstlisting}
+
+This creates 200 evenly-spaced parameter values between 0 and 1, providing smooth curve visualization. For each curve, we evaluate the Bézier formula at each value of $t$ to generate the $(x,y)$ coordinates.
+
+\subsection{Linear Transformations}
+\label{subsec:linear-transformations}
+
+Linear transformations in $\mathbb{R}^2$ can be represented as $2 \times 2$ matrices that act on column vectors. To transform a control point $P = [x, y]^T$, we compute $P' = TP$ where $T$ is the transformation matrix. These operations are examples of affine transformations represented by matrices (and, when needed, translations) acting on vectors in $\mathbb{R}^2$ (see [1], [4]).
+
+\subsubsection*{Rotation Matrix}
+
+Rotation by angle $\theta$ (counterclockwise) is given by:
+
+\[
+T_{\text{rot}}(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}
+\]
+
+\textbf{Numerical Example:} For $\theta = 15°$ (which equals $\pi/12$ radians):
+
+\[
+T_{\text{rot}}(15°) = \begin{bmatrix} \cos(15°) & -\sin(15°) \\ \sin(15°) & \cos(15°) \end{bmatrix} = \begin{bmatrix} 0.9659 & -0.2588 \\ 0.2588 & 0.9659 \end{bmatrix}
+\]
+
+Applying this to a point $P = [2, 6]^T$ (the apex):
+
+\[
+P' = \begin{bmatrix} 0.9659 & -0.2588 \\ 0.2588 & 0.9659 \end{bmatrix} \begin{bmatrix} 2 \\ 6 \end{bmatrix} = \begin{bmatrix} 0.3790 \\ 6.3132 \end{bmatrix}
+\]
+
+The apex rotates to approximately $(0.38, 6.31)$.
+
+\subsubsection*{Scaling Matrix}
+
+Non-uniform scaling with horizontal scale factor $s_x$ and vertical scale factor $s_y$ is:
+
+\[
+T_{\text{scale}} = \begin{bmatrix} s_x & 0 \\ 0 & s_y \end{bmatrix}
+\]
+
+\textbf{Numerical Example:} For $s_x = 1.2$ (widening by 20\%) and $s_y = 0.8$ (compressing vertically by 20\%):
+
+\[
+T_{\text{scale}} = \begin{bmatrix} 1.2 & 0 \\ 0 & 0.8 \end{bmatrix}
+\]
+
+Applying to the apex $P = [2, 6]^T$:
+
+\[
+P' = \begin{bmatrix} 1.2 & 0 \\ 0 & 0.8 \end{bmatrix} \begin{bmatrix} 2 \\ 6 \end{bmatrix} = \begin{bmatrix} 2.4 \\ 4.8 \end{bmatrix}
+\]
+
+The letter becomes wider and shorter, creating a bold, condensed appearance.
+
+\subsubsection*{Horizontal Shear Matrix}
+
+Horizontal shear with parameter $k$ transforms points according to:
+
+\[
+T_{\text{shear}} = \begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}
+\]
+
+This transformation leaves $y$-coordinates unchanged but shifts $x$-coordinates proportionally to height, creating an italic effect.
+
+\textbf{Numerical Example:} For $k = 0.3$:
+
+\[
+T_{\text{shear}} = \begin{bmatrix} 1 & 0.3 \\ 0 & 1 \end{bmatrix}
+\]
+
+Applying to the apex $P = [2, 6]^T$:
+
+\[
+P' = \begin{bmatrix} 1 & 0.3 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 2 \\ 6 \end{bmatrix} = \begin{bmatrix} 3.8 \\ 6 \end{bmatrix}
+\]
+
+Points at greater heights are shifted more to the right, creating the characteristic slant of italic typography.
+
+\subsubsection*{Transformation Application}
+
+The key insight is that we apply these transformations to the \textbf{control points}, not to every point on the curve. If we have control points arranged as rows in a matrix $P \in \mathbb{R}^{(n+1) \times 2}$, we transform them via:
+
+\[
+P' = P \cdot T^T
+\]
+
+(using row vectors and transposed transformation matrix), or equivalently:
+
+\[
+P' = (T \cdot P^T)^T
+\]
+
+After transforming the control points, we regenerate the Bézier curves using the transformed control points. Because Bézier curves are invariant under affine transformations, this is equivalent to (but computationally more efficient than) transforming every point on the curve individually.
+
+\subsection{MATLAB Implementation Overview}
+\label{subsec:matlab-overview}
+
+The MATLAB implementation consists of several key components that work together to create and transform the letter ``A''.
+
+\subsubsection*{Control Points Definition}
+
+First, we define the control point matrices for each curve segment as described in Section~\ref{subsec:construction}:
+
+\begin{lstlisting}
+% Left leg (cubic Bezier)
+P = [0, 0; 0.3, 2; 0.6, 4; 2, 6];
+
+% Right leg (cubic Bezier)
+Q = [2, 6; 3.4, 4; 3.7, 2; 4, 0];
+
+% Crossbar (quadratic Bezier)
+R = [1, 2.5; 2, 2.8; 3, 2.5];
+\end{lstlisting}
+
+\subsubsection*{Bézier Curve Function}
+
+We implement a general function that evaluates Bézier curves of arbitrary degree:
+
+\begin{lstlisting}
+function C = bezierCurve(P, t)
+    n = size(P, 1) - 1;  % degree of curve
+    C = zeros(numel(t), 2);
+    for k = 1:numel(t)
+        u = t(k);
+        point = [0, 0];
+        for i = 0:n
+            B = nchoosek(n, i) * (1-u)^(n-i) * u^i;
+            point = point + B * P(i+1, :);
+        end
+        C(k, :) = point;
+    end
+end
+\end{lstlisting}
+
+This function takes a matrix of control points \texttt{P} (one point per row) and a vector of parameter values \texttt{t}, and returns the corresponding curve coordinates.
+
+\subsubsection*{Original Letter Generation}
+
+We generate the original letter by sampling each curve:
+
+\begin{lstlisting}
+t = linspace(0, 1, 200);
+L = bezierCurve(P, t);      % left leg
+Rleg = bezierCurve(Q, t);   % right leg
+Xbar = bezierCurve(R, t);   % crossbar
+\end{lstlisting}
+
+These are then plotted using MATLAB's plotting functions with \texttt{axis equal} to preserve aspect ratio.
+
+\subsubsection*{Transformation Application}
+
+For each transformation, we:
+\begin{enumerate}
+    \item Define the transformation matrix
+    \item Apply it to each set of control points by matrix multiplication
+    \item Regenerate the curves using the transformed control points
+    \item Plot the results
+\end{enumerate}
+
+For example, the rotation transformation:
+
+\begin{lstlisting}
+theta = 15 * pi/180;
+Trot = [cos(theta), -sin(theta); sin(theta), cos(theta)];
+
+P_rot = (Trot * P')';  % transform and transpose back
+Q_rot = (Trot * Q')';
+R_rot = (Trot * R')';
+
+L_rot = bezierCurve(P_rot, t);
+Rleg_rot = bezierCurve(Q_rot, t);
+Xbar_rot = bezierCurve(R_rot, t);
+\end{lstlisting}
+
+The same pattern is followed for scaling and shear transformations.
+
+\subsubsection*{Extra Experiment}
+
+To satisfy the ``additional data set'' requirement, we implement a stronger shear transformation with $k = 0.6$, creating a more pronounced italic effect. This demonstrates the progressive nature of the shear transformation and shows how typography can range from upright to highly slanted.
+
+\subsubsection*{Visualization Strategy}
+
+Each transformation result is displayed in a separate figure with:
+\begin{itemize}
+    \item Both original (in light gray) and transformed (in blue) letters shown for comparison
+    \item Equal axis scaling to prevent distortion
+    \item Clear titles indicating the transformation type
+    \item Grid lines for reference
+\end{itemize}
+
+This visualization approach allows direct comparison and clear communication of the transformation effects.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figure2_rotation.png}
+\caption{Rotation transformation applied to the letter ``A'' by 15° counterclockwise. The original letter (gray) and rotated letter (blue) are overlaid for comparison.}
+\label{fig:rotation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figure3_scaling.png}
+\caption{Non-uniform scaling transformation with $s_x = 1.2$ and $s_y = 0.8$. The scaled letter is wider and shorter, creating a ``bold compressed'' typographic effect.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figure4_shear.png}
+\caption{Horizontal shear transformation with $k = 0.3$, creating an italic style. The forward slant increases with vertical position, characteristic of shear transformations.}
+\label{fig:shear}
+\end{figure}
+
+\section{Discussion and Conclusions}
+\label{sec:discussion}
+
+The results of this project demonstrate the powerful connection between linear algebra and digital typography. Several key observations emerge from the transformation experiments:
+
+\textbf{Rotation Effects:} The 15° rotation applied to the letter ``A'' changes its orientation while perfectly preserving its shape, proportions, and structural relationships. All angles within the letter remain unchanged, and distances between corresponding points are preserved. This confirms that rotation is an isometric transformation (distance-preserving). The rotation matrix, being orthogonal, maintains the letter's integrity while changing only its directional orientation in the plane.
+
+\textbf{Scaling Effects.} The non-uniform scaling matrix stretches the letter by different factors in the horizontal and vertical directions. This type of scaling preserves straight lines and parallelism, but it does not preserve lengths or angles in general. As a result, some strokes appear visually heavier or lighter, and circular or symmetric features can become noticeably distorted. If we instead applied a uniform scaling (the same factor in both directions), the letter would be enlarged or reduced while preserving its overall shape and angles; non-uniform scaling demonstrates how aspect ratio modifications fundamentally transform the perceptual and aesthetic characteristics of the typographic form.
+
+\textbf{Shear Effects:} The horizontal shear transformation ($k = 0.3$) produces an italic-style letter by shifting each point horizontally in proportion to its height. Points at the base remain nearly unchanged, while the apex shifts significantly to the right. This creates the characteristic forward slant associated with italic typography. The stronger shear experiment ($k = 0.6$) produces a more dramatic slant, illustrating how the shear parameter directly controls the degree of italicization. Notably, horizontal distances and vertical distances are preserved independently, but the overall shape appears tilted.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{figure5_shear_extra.png}
+\caption{Extra experiment comparing shear transformations with different parameters. The progression from original (gray) to moderate shear ($k=0.3$, green) to strong shear ($k=0.6$, blue) demonstrates how the shear parameter directly controls the degree of italicization.}
+\label{fig:shear_extra}
+\end{figure}
+
+\textbf{Preservation of Bézier Properties.} Affine transformations preserve the mathematical structure of Bézier curves due to their affine invariance property: transforming the control points is equivalent to transforming every point on the curve. In this project, this means the rotated, scaled, and sheared versions of the letter ``A'' remain valid Bézier curves of the same degree, retaining their parametric structure and differentiability. This property is fundamental to practical typography, enabling efficient manipulation of glyphs through control point transformations alone.
+
+\textbf{Computational Efficiency:} It is much cheaper to transform a small set of control points than every sampled point on the curve. In our example, we transform only 11 control points (4 + 4 + 3) instead of 600 sampled curve points (200 samples × 3 segments). For more complex letters made of many Bézier segments, this savings becomes even larger. This control point based approach is one reason Bézier curves are practical for real-time font rendering in modern systems.
+
+\textbf{Limitations and Observations:} The affine transformations used here change the overall pose and proportions of the letter, but they do not automatically preserve how ``heavy'' or balanced the letter looks. In particular, non-uniform scaling can make some strokes look thicker or thinner in ways that do not match a consistent stroke width. In professional type design, designers often adjust the shapes after such transformations to fix these visual issues and keep the letters looking balanced and consistent.
+
+\subsection*{Future Work}
+
+Several extensions of this project would provide additional insights:
+
+\begin{itemize}
+    \item \textbf{Complete alphabet construction:} Extend the methodology to create a full alphabet, developing consistent design principles for control point placement across all letters.
+    
+    \item \textbf{Composite transformations:} Explore combinations of transformations (e.g., rotation followed by scaling) and investigate whether matrix multiplication order affects the result, reinforcing concepts of non-commutativity in matrix operations.
+    
+    \item \textbf{B-splines and NURBS:} In future work, I could rebuild the letter using B-spline or NURBS curves instead of separate Bézier segments. That would give more control points with local influence, so I could tweak small parts of the letter ``A'' without changing the whole shape, similar to how professional CAD and font tools handle splines.
+    
+    \item \textbf{3D extensions:} Extend the letter to three dimensions by extruding or revolving the 2D shape, applying 3D rotation matrices and projections.
+\end{itemize}
+
+In conclusion, this project successfully demonstrates that digital typography is fundamentally an application of computational linear algebra. The elegant connection between control point transformations and curve geometry illustrates why linear algebra is essential to computer graphics, CAD systems, animation, and virtually all modern visual computing applications.
+
+\section{Nomenclature}
+\label{sec:nomenclature}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\hline
+\textbf{Symbol} & \textbf{Meaning} \\
+\hline
+$B(t)$ & Bézier curve as a function of parameter $t$ \\
+$P_i$ & Control point $i$ (a 2D position vector) \\
+$t$ & Curve parameter, $t \in [0, 1]$ \\
+$n$ & Degree of Bézier curve (2 for quadratic, 3 for cubic) \\
+$\binom{n}{i}$ & Binomial coefficient ``n choose i'' \\
+$T$ & Transformation matrix ($2 \times 2$) \\
+$\theta$ & Rotation angle (in radians or degrees) \\
+$s_x, s_y$ & Scaling factors in $x$ and $y$ directions \\
+$k$ & Shear parameter (horizontal shear factor) \\
+$P, Q, R$ & Matrices of control points for left leg, right leg, and crossbar \\
+$\mathbb{R}^2$ & Two-dimensional real Euclidean space \\
+$T_{\text{rot}}$ & Rotation transformation matrix \\
+$T_{\text{scale}}$ & Scaling transformation matrix \\
+$T_{\text{shear}}$ & Shear transformation matrix \\
+\hline
+\end{tabular}
+\end{table}
+
+\newpage
+\section{References}
+\label{sec:references}
+
+\begin{enumerate}
+    \item Lay, D. C., McDonald, J. J., \& Lay, S. R. (2021). \textit{Linear Algebra and Its Applications} (6th ed.). Pearson. A comprehensive textbook covering fundamental concepts in linear algebra including vector spaces, linear transformations, matrix operations, and their applications in mathematics and engineering.
+    
+    \item Farin, G. (2002). \textit{Curves and Surfaces for CAGD: A Practical Guide} (5th ed.). Morgan Kaufmann. A comprehensive textbook on computer-aided geometric design covering Bézier curves, B-splines, and related topics with mathematical rigor and practical applications.
+    
+    \item Wikipedia contributors. (2025). ``Bézier curve.'' \textit{Wikipedia, The Free Encyclopedia}. Available at: \url{https://en.wikipedia.org/wiki/Bézier_curve}. Provides historical context, mathematical formulations, and applications of Bézier curves in computer graphics and typography.
+    
+    \item Wikipedia contributors. (2025). ``Affine transformation.'' \textit{Wikipedia, The Free Encyclopedia}. Available at: \url{https://en.wikipedia.org/wiki/Affine_transformation}. Explains rotation, scaling, shear, and other linear transformations with matrix representations and geometric interpretations.
+\end{enumerate}
+
+\section*{Appendix A. MATLAB Code}
+\label{app:matlab-code}
+\addcontentsline{toc}{section}{Appendix A. MATLAB Code}
+
+The complete MATLAB Live Script used to generate all computations and figures in this project is included in the following pages. The Live Script shows the code organized by sections along with the output from execution, including the generated figures and numerical results.
+
+\includepdf[pages=-,pagecommand={\thispagestyle{fancy}},scale=0.95,trim=0 60 0 0,clip]{Bezier_Curves_Typographym.pdf}
+
+\end{document}
+
