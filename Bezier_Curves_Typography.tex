@@ -10,7 +10,6 @@
 \usepackage{xcolor}
 \usepackage{tocloft}
 \usepackage{fancyhdr}
-\usepackage{pdfpages}
 
 % MATLAB code styling
 \lstset{
@@ -28,7 +27,8 @@
     breaklines=true,
     breakatwhitespace=false,
     tabsize=2,
-    captionpos=b
+    captionpos=b,
+    literate={é}{{\'e}}1
 }
 
 % Paragraph spacing
@@ -61,12 +61,7 @@
     Constructing and Transforming the Letter ``A''\par}
     \vspace{1.5cm}
     {\Large Adam M. Nuccio\par}
-    \vspace{1cm}
-    {\large Term: Fall 2025\par}
-    
     \vfill
-    
-    {\large December 4, 2025\par}
 \end{titlepage}
 
 % Table of Contents
@@ -532,9 +527,9 @@ $T_{\text{shear}}$ & Shear transformation matrix \\
 \label{app:matlab-code}
 \addcontentsline{toc}{section}{Appendix A. MATLAB Code}
 
-The complete MATLAB Live Script used to generate all computations and figures in this project is included in the following pages. The Live Script shows the code organized by sections along with the output from execution, including the generated figures and numerical results.
+The script below generates all computations and figures in this paper. The repository also contains it as a MATLAB Live Script.
 
-\includepdf[pages=-,pagecommand={\thispagestyle{fancy}},scale=0.95,trim=0 60 0 0,clip]{Bezier_Curves_Typographym.pdf}
+\lstinputlisting{Bezier_Curves_Typography.m}
 
 \end{document}
 

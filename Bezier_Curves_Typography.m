@@ -1,7 +1,6 @@
 %% The Geometry of Bezier Curves in Typography
 % Constructing and Transforming the Letter 'A'
-% Course: MAS 3105 - Computational Linear Algebra
-% Student: Adam M. Nuccio
+% Author: Adam M. Nuccio
 
 
 
