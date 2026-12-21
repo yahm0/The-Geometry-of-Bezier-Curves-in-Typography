@@ -1,12 +1,6 @@
 # The Geometry of Bézier Curves in Typography: Constructing and Transforming the Letter "A"
 
-**MAS 3105 – Computational Linear Algebra**
-
-**Student:** Adam M. Nuccio
-
-**Term:** Fall 2025
-
-**Date:** December 4, 2025
+Adam M. Nuccio
 
 ---
 
@@ -433,10 +427,9 @@ In conclusion, this project successfully demonstrates that digital typography is
 Below is the complete MATLAB code used to generate all computations and figures in this project. This code can be pasted directly into a MATLAB Live Script for execution.
 
 ```matlab
-%% Project 2 - Bézier Curves for Letter A
-% Course: MAS 3105 - Computational Linear Algebra
-% Student: Adam M. Nuccio
-% Project: Constructing and Transforming the Letter 'A' using Bézier Curves
+%% Bézier Curves for Letter A
+% Author: Adam M. Nuccio
+% Constructing and Transforming the Letter 'A' using Bézier Curves
 
 %% Section 1: Define Control Points
 % See Section 3.3 for detailed explanation of control point selection
