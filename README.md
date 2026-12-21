@@ -4,26 +4,26 @@ An exploration of how Bézier curves and linear transformations underpin the des
 
 ## Overview
 
-Modern typography relies on parametric curves to represent smooth, scalable letterforms. This project bridges the mathematics of linear algebra with practical applications in type design — showing how a handful of control points and transformation matrices produce the full range of weights, widths, and styles found in a typeface family.
+Modern typography relies on parametric curves to represent smooth, scalable letterforms. This project bridges the mathematics of linear algebra with practical applications in type design — showing how a handful of control points and transformation matrices change a letter's width, slant and orientation.
 
 **Topics covered:**
 - Quadratic and cubic Bézier curve construction
 - Matrix representation of linear transformations
 - Rotation, scaling, and shear applied to control points
-- Geometric interpretation of italic and bold styles
+- Geometric interpretation of slanted and expanded styles
 
 ## Files
 
 | File | Description |
 |------|-------------|
-| `Bezier_Curves_Typography.pdf` | Full written report with figures and mathematical derivations |
+| `Bezier_Curves_Typography.pdf` | Full written report with figures and worked examples |
 | `Bezier_Curves_Typography.tex` | LaTeX source for the report |
 | `Bezier_Curves_Typography.m` | MATLAB script — runs all computations and generates figures |
 | `Bezier_Curves_Typography.mlx` | MATLAB Live Script version |
 | `Bezier_Curves_Typography.md` | Markdown source |
-| `figure1_original.png` | Letter "A" with labeled control points |
+| `figure1_original.png` | Letter "A" with its control points marked |
 | `figure2_rotation.png` | 15° counterclockwise rotation |
-| `figure3_scaling.png` | Non-uniform scaling (bold-compressed style) |
+| `figure3_scaling.png` | Non-uniform scaling (expanded style) |
 | `figure4_shear.png` | Horizontal shear k = 0.3 (italic style) |
 | `figure5_shear_extra.png` | Horizontal shear k = 0.6 (stronger italic) |
 
